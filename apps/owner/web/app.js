@@ -108,6 +108,8 @@ const directoryRail = document.querySelector("#owner-dir-rail");
 const directoryYearLabel = document.querySelector("#owner-dir-year-label");
 const directoryInstrumentLabel = document.querySelector("#owner-dir-instrument-label");
 const directoryInstrument = document.querySelector("#owner-dir-instrument");
+const directoryVoiceLabel = document.querySelector("#owner-dir-voice-label");
+const directoryVoice = document.querySelector("#owner-dir-voice");
 const searchDirectory = document.querySelector("#owner-search-directory");
 const detailPage = document.querySelector("#owner-detail-page");
 const detailPageTitle = document.querySelector("#owner-detail-page-title");
@@ -1645,6 +1647,24 @@ const renderRecordingCreditEditor = (form, credits = parseRecordingCreditLines(f
   host.innerHTML = (credits || []).length
     ? credits.map((credit, index) => buildRecordingCreditRowHtml(credit, index)).join("")
     : '<p class="owner-empty">当前没有参与署名。可通过上方快捷字段或“新增署名行”添加。</p>';
+  const section = form.querySelector("[data-recording-credit-editor]");
+  const toggle = section?.querySelector("[data-recording-credit-toggle]");
+  if (section && toggle) {
+    const shouldCollapse = credits.length >= 8;
+    section.classList.toggle("is-collapsed", shouldCollapse);
+    toggle.textContent = shouldCollapse ? "展开署名（" + credits.length + " 条）" : "收起署名";
+    toggle.hidden = credits.length === 0;
+  }
+};
+
+const toggleRecordingCreditEditor = (button) => {
+  const section = button.closest("[data-recording-credit-editor]");
+  if (!section) {
+    return;
+  }
+  const collapsed = section.classList.toggle("is-collapsed");
+  const count = section.querySelectorAll("[data-recording-credit-row]").length;
+  button.textContent = collapsed ? `展开署名（${count} 条）` : "收起署名";
 };
 
 const syncRecordingCreditsField = (form, credits, { rerender = true } = {}) => {
@@ -1826,6 +1846,9 @@ const fillNamedEntityForm = (form, entity) => {
   if (form.elements.lifeRange) {
     form.elements.lifeRange.value = buildLifeRangeValue(entity);
   }
+  if (form.elements.voiceType) {
+    form.elements.voiceType.value = entity?.voiceType || "";
+  }
   form.elements.avatarSrc.value = entity?.avatarSrc || "";
   form.elements.imageSourceUrl.value = entity?.imageSourceUrl || "";
   form.elements.imageSourceKind.value = entity?.imageSourceKind || "";
@@ -1951,6 +1974,7 @@ const buildNamedEntityPayload = (form) => {
     id: existingId || undefined,
     name: compact(form.elements.name.value),
     nameLatin: compact(form.elements.nameLatin.value),
+    voiceType: compact(form.elements.voiceType?.value || ""),
     country: compact(form.elements.country.value),
     birthYear: parseIntegerString(parseLifeRangeInput(form.elements.lifeRange?.value || "").birthYear || form.elements.birthYear.value),
     deathYear: parseIntegerString(parseLifeRangeInput(form.elements.lifeRange?.value || "").deathYear || form.elements.deathYear.value),
@@ -3792,13 +3816,15 @@ const renderSearchResults = (results, options = {}) => {
 };
 
 // ---- 三级目录浏览：分类 → 实体 → 作品 → 版本 ------------------------------
-const directoryState = { stack: [], country: "", decade: "", instrument: "", collapsed: new Set() };
+const directoryState = { stack: [], country: "", decade: "", instrument: "", voice: "", collapsed: new Set() };
+const DIR_VOICE_TYPES = ["女高音", "女中音", "女低音", "男高音", "男中音", "男低音", "其他"];
 let directoryRailLetters = [];
 
 const DIR_ROOT_ROWS = [
   { key: "composers", label: "按作曲家" },
   { key: "conductors", label: "按指挥" },
   { key: "soloists", label: "按独奏家" },
+  { key: "singers", label: "按歌手" },
   { key: "ensembles", label: "按乐团 / 组合" },
 ];
 
@@ -3810,7 +3836,10 @@ const dirPeopleByCategory = (key) => {
     return people.filter((item) => (item.roles || []).includes("conductor"));
   }
   if (key === "soloists") {
-    return people.filter((item) => (item.roles || []).some((role) => ["soloist", "instrumentalist", "singer"].includes(role)));
+    return people.filter((item) => (item.roles || []).some((role) => ["soloist", "instrumentalist"].includes(role)));
+  }
+  if (key === "singers") {
+    return people.filter((item) => (item.roles || []).includes("singer"));
   }
   return people.filter((item) => (item.roles || []).some((role) => ["orchestra", "ensemble", "chorus"].includes(role)));
 };
@@ -3818,7 +3847,14 @@ const dirPeopleByCategory = (key) => {
 const dirCount = (key) => (key === "composers" ? (dirLibrary().composers || []).length : dirPeopleByCategory(key).length);
 
 const dirPersonMeta = (person) =>
-  [person.nameLatin, person.country, (person.roles || []).includes("conductor") ? "指挥" : ""].filter(Boolean).join(" / ");
+  [
+    person.nameLatin,
+    person.country,
+    String(person.voiceType || ""),
+    (person.roles || []).includes("conductor") ? "指挥" : "",
+  ]
+    .filter(Boolean)
+    .join(" / ");
 
 const dirComposerMeta = (composer) => [composer.nameLatin, composer.country].filter(Boolean).join(" / ");
 
@@ -4059,6 +4095,16 @@ const dirFilteredItems = (key) =>
           return false;
         }
       }
+      if (directoryState.voice && key === "singers") {
+        const voice = String(item.voiceType || "").trim();
+        if (directoryState.voice === "__none__") {
+          if (voice) {
+            return false;
+          }
+        } else if (voice !== directoryState.voice) {
+          return false;
+        }
+      }
       if (directoryState.instrument) {
         const instrument = dirInstrumentOf(item);
         if (directoryState.instrument === "__none__") {
@@ -4106,6 +4152,31 @@ const populateDirectoryFilters = (key) => {
     if (directoryDecade) {
       directoryDecade.value = "";
     }
+  }
+  const showVoice = key === "singers";
+  if (directoryVoiceLabel) {
+    directoryVoiceLabel.hidden = !showVoice;
+  }
+  if (showVoice) {
+    const voices = DIR_VOICE_TYPES.filter((voice) => source.some((item) => String(item.voiceType || "") === voice));
+    if (source.some((item) => !String(item.voiceType || "").trim())) {
+      voices.push("__none__");
+    }
+    fillDirectorySelect(directoryVoice, voices, "全部声部", directoryState.voice);
+    if (directoryVoice) {
+      const unmarked = [...directoryVoice.options].find((option) => option.value === "__none__");
+      if (unmarked) {
+        unmarked.textContent = "未标注";
+      }
+    }
+    if (!voices.includes(directoryState.voice)) {
+      directoryState.voice = "";
+      if (directoryVoice) {
+        directoryVoice.value = "";
+      }
+    }
+  } else {
+    directoryState.voice = "";
   }
   const showInstrument = key === "soloists";
   if (directoryInstrumentLabel) {
@@ -4312,6 +4383,13 @@ const renderDirectory = () => {
     countText = `${rendered.count} 位`;
     if (directoryYearLabel) {
       directoryYearLabel.firstChild.textContent = top.key === "ensembles" ? "创建年代" : "出生年代";
+      directoryYearLabel.hidden = top.key === "singers";
+      if (top.key === "singers") {
+        directoryState.decade = "";
+        if (directoryDecade) {
+          directoryDecade.value = "";
+        }
+      }
     }
   } else if (top.kind === "composer") {
     const composer = dirFindEntity("composer", top.id);
@@ -6108,6 +6186,11 @@ directoryInstrument?.addEventListener("change", () => {
   renderDirectory();
 });
 
+directoryVoice?.addEventListener("change", () => {
+  directoryState.voice = directoryVoice.value;
+  renderDirectory();
+});
+
 directoryRail?.addEventListener("click", (event) => {
   const button = event.target.closest("[data-dir-letter]");
   if (!button) {
@@ -7726,6 +7809,11 @@ const openExternalLink = (url) => {
 };
 
 document.addEventListener("click", (event) => {
+  const creditToggle = event.target instanceof Element ? event.target.closest("[data-recording-credit-toggle]") : null;
+  if (creditToggle) {
+    toggleRecordingCreditEditor(creditToggle);
+    return;
+  }
   const thumb = event.target instanceof Element ? event.target.closest("[data-image-thumb-src]") : null;
   if (thumb) {
     const gallery = thumb.closest("[data-image-gallery]");

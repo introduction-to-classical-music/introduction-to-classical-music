@@ -20,6 +20,7 @@ type OwnerEntityPayload = {
   sortKey?: string;
   name?: string;
   nameLatin?: string;
+  voiceType?: string;
   country?: string | string[];
   countries?: string[];
   avatarSrc?: string;
@@ -500,6 +501,7 @@ export function buildOwnerEntity(library: LibraryData, entityType: OwnerEditable
       slug: personIdentity.slug,
       name: compactText(payload.name || ""),
       nameLatin: compactText(payload.nameLatin || ""),
+      voiceType: compactText(payload.voiceType || existingPerson?.voiceType || ""),
       country: parseCountryValues(payload.countries || payload.country)[0] || "",
       countries: parseCountryValues(payload.countries || payload.country),
       avatarSrc: compactText(payload.avatarSrc || ""),

@@ -4221,3 +4221,21 @@ body.owner-view-detail .owner-panel-main-scroll {
   opacity: 1;
   border-color: var(--line-strong);
 }
+
+/* 参与署名可折叠 */
+.owner-recording-credit-editor__actions {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.owner-recording-credit-editor.is-collapsed [data-recording-credit-rows] {
+  display: none;
+}
+
+/* 声部筛选 */
+#owner-dir-voice-label {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}

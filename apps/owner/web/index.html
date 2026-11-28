@@ -7,7 +7,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="stylesheet" href="/styles.css?v=20261128d" />
+    <link rel="stylesheet" href="/styles.css?v=20261129a" />
   </head>
   <body>
     <main class="owner-shell">
@@ -96,6 +96,7 @@
                 <div class="owner-dir-filters" id="owner-dir-filters" hidden>
                   <label>国家<select id="owner-dir-country"></select></label>
                   <label id="owner-dir-year-label">出生年代<select id="owner-dir-decade"></select></label>
+                  <label id="owner-dir-voice-label" hidden>声部<select id="owner-dir-voice"></select></label>
                   <label id="owner-dir-instrument-label" hidden>乐器<select id="owner-dir-instrument"></select></label>
                 </div>
                 <div class="owner-dir-body">
@@ -238,6 +239,18 @@
                           <label class="owner-form__hero-field owner-form__hero-field--full">英文 / 原文全名<input name="nameLatin" /></label>
                           <label class="owner-form__hero-field">国家<input name="country" /></label>
                           <label class="owner-form__hero-field">生卒年<input name="lifeRange" placeholder="1918-1990" /></label>
+                          <label class="owner-form__hero-field">声部
+                            <select name="voiceType">
+                              <option value="">（未填写）</option>
+                              <option value="女高音">女高音</option>
+                              <option value="女中音">女中音</option>
+                              <option value="女低音">女低音</option>
+                              <option value="男高音">男高音</option>
+                              <option value="男中音">男中音</option>
+                              <option value="男低音">男低音</option>
+                              <option value="其他">其他</option>
+                            </select>
+                          </label>
                         </div>
                         <aside class="owner-form__media" data-image-preview-panel="person">
                           <div class="owner-image-preview" data-image-preview="person">
@@ -386,7 +399,10 @@
                       <section class="owner-recording-credit-editor" data-recording-credit-editor>
                         <div class="owner-card__header">
                           <h3>参与署名</h3>
-                          <button type="button" data-recording-credit-add>新增署名行</button>
+                          <span class="owner-recording-credit-editor__actions">
+                            <button type="button" data-recording-credit-toggle>收起署名</button>
+                            <button type="button" data-recording-credit-add>新增署名行</button>
+                          </span>
                         </div>
                         <div class="owner-recording-credit-editor__rows" data-recording-credit-rows></div>
                         <p class="owner-form__hint">适用于合唱交响曲、歌剧、芭蕾、清唱剧和室内乐临时组合等多人物 / 多团体版本。快捷字段中的指挥、乐团会同步到这里。</p>
@@ -841,6 +857,6 @@
       </article>
     </dialog>
 
-<script src="/app.js?v=20261128d" type="module"></script>
+<script src="/app.js?v=20261129a" type="module"></script>
   </body>
 </html>

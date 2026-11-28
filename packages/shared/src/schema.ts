@@ -255,6 +255,7 @@ const personSchema = z.preprocess(
   z.object({
     ...namedEntityFieldsWithInfoPanel,
     roles: z.array(personRoleSchema).min(1),
+    voiceType: z.string().trim().optional(),
   }),
 );
 
