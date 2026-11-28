@@ -1650,7 +1650,7 @@ const renderRecordingCreditEditor = (form, credits = parseRecordingCreditLines(f
   const section = form.querySelector("[data-recording-credit-editor]");
   const toggle = section?.querySelector("[data-recording-credit-toggle]");
   if (section && toggle) {
-    const shouldCollapse = credits.length >= 8;
+    const shouldCollapse = credits.length >= 3;
     section.classList.toggle("is-collapsed", shouldCollapse);
     toggle.textContent = shouldCollapse ? "展开署名（" + credits.length + " 条）" : "收起署名";
     toggle.hidden = credits.length === 0;

@@ -4239,3 +4239,52 @@ body.owner-view-detail .owner-panel-main-scroll {
   gap: 0.35rem;
   align-items: center;
 }
+
+/* 角色勾选框：背景与页面一致，不使用实心色块 */
+.owner-form fieldset label,
+#automation-check-form fieldset label {
+  background: transparent !important;
+  border: 1px solid var(--line);
+}
+
+.owner-form input[type="checkbox"],
+#automation-check-form input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: 0.3rem;
+  background: transparent;
+  accent-color: transparent;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+.owner-form input[type="checkbox"]::after,
+#automation-check-form input[type="checkbox"]::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  transform: scale(0);
+  transition: transform 0.12s ease-in-out;
+  background: var(--accent);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.owner-form input[type="checkbox"]:checked::after,
+#automation-check-form input[type="checkbox"]:checked::after {
+  transform: scale(1);
+}
+
+/* 上传图片按钮：去框，纯文字 */
+.owner-upload-button {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0.35rem 0 !important;
+  border-radius: 0 !important;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  color: var(--text-strong, inherit) !important;
+}
