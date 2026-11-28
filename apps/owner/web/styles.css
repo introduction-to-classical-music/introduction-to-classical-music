@@ -4240,33 +4240,37 @@ body.owner-view-detail .owner-panel-main-scroll {
   align-items: center;
 }
 
-/* 角色勾选框：背景与页面一致，不使用实心色块 */
+/* 角色勾选框：仅保留勾选框与文本，无外层框线；尺寸恢复紧凑 */
 .owner-form fieldset label,
 #automation-check-form fieldset label {
   background: transparent !important;
-  border: 1px solid var(--line);
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0.15rem 0 !important;
+  gap: 0.45rem !important;
 }
 
 .owner-form input[type="checkbox"],
 #automation-check-form input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 0.9rem;
+  height: 0.9rem;
   border: 1px solid var(--line-strong, var(--line));
-  border-radius: 0.3rem;
+  border-radius: 0.2rem;
   background: transparent;
   accent-color: transparent;
   display: inline-grid;
   place-content: center;
   cursor: pointer;
+  flex: 0 0 auto;
 }
 
 .owner-form input[type="checkbox"]::after,
 #automation-check-form input[type="checkbox"]::after {
   content: "";
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 0.45rem;
+  height: 0.45rem;
   transform: scale(0);
   transition: transform 0.12s ease-in-out;
   background: var(--accent);
