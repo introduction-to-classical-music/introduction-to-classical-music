@@ -4254,10 +4254,10 @@ body.owner-view-detail .owner-panel-main-scroll {
 #automation-check-form input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 1.05rem;
+  height: 1.05rem;
   border: 1px solid var(--line-strong, var(--line));
-  border-radius: 0.2rem;
+  border-radius: 0.3rem;
   background: transparent;
   accent-color: transparent;
   display: inline-grid;
@@ -4269,8 +4269,8 @@ body.owner-view-detail .owner-panel-main-scroll {
 .owner-form input[type="checkbox"]::after,
 #automation-check-form input[type="checkbox"]::after {
   content: "";
-  width: 0.45rem;
-  height: 0.45rem;
+  width: 0.55rem;
+  height: 0.55rem;
   transform: scale(0);
   transition: transform 0.12s ease-in-out;
   background: var(--accent);
